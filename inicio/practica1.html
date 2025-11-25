@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Práctica</title>
+    <style>
+        .canvas-container {
+            text-align: center;
+            margin-top: 20px;
+        }
+        canvas {
+            border: 1px solid #000;
+        }
+    </style>
+</head>
+<body onload="dibujar()">
+    <div class="canvas-container">
+        <canvas id="lienzo" width="300" height="300"></canvas>
+    </div>
+
+    <script type="text/javascript">
+        function retornarLienzo(x) {
+            var canvas = document.getElementById(x);
+            if (canvas && canvas.getContext) {
+                var lienzo = canvas.getContext("2d");
+                return lienzo;
+            } else {
+                console.error("No se pudo obtener el contexto del canvas con ID: " + x);
+                return false;
+            }
+        }
+
+        function dibujar() {
+            var lienzo = retornarLienzo("lienzo");
+            if (lienzo) {
+                lienzo.strokeStyle = "rgb(200, 20, 0)"; // Color rojo oscuro
+                lienzo.lineWidth = 2; // Grosor de la línea
+                lienzo.beginPath();
+                lienzo.moveTo(0, 0);
+                lienzo.lineTo(150, 300);
+                lienzo.lineTo(300, 0);
+                lienzo.closePath(); // Cierra el triángulo automáticamente
+                lienzo.stroke();
+            }
+        }
+    </script>
+</body>
+</html>

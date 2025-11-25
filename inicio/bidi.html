@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Transformaciones Bidimensionales</title>
+<style>
+  body { font-family: Arial, sans-serif; text-align: center; }
+  canvas { border: 1px solid black; margin-top: 20px; }
+  .slider-container { margin: 10px; }
+</style>
+</head>
+<body>
+
+<h1>Transformaciones Bidimensionales</h1>
+
+<div class="slider-container">
+  <label>Traslación X: <span id="txVal">0</span></label>
+  <input type="range" id="tx" min="-200" max="200" value="0">
+</div>
+<div class="slider-container">
+  <label>Traslación Y: <span id="tyVal">0</span></label>
+  <input type="range" id="ty" min="-200" max="200" value="0">
+</div>
+<div class="slider-container">
+  <label>Escalamiento X: <span id="sxVal">1</span></label>
+  <input type="range" id="sx" min="0.1" max="3" step="0.1" value="1">
+</div>
+<div class="slider-container">
+  <label>Escalamiento Y: <span id="syVal">1</span></label>
+  <input type="range" id="sy" min="0.1" max="3" step="0.1" value="1">
+</div>
+<div class="slider-container">
+  <label>Rotación (grados): <span id="rotVal">0</span></label>
+  <input type="range" id="rot" min="0" max="360" value="0">
+</div>
+<div class="slider-container">
+  <label>Sesgado X: <span id="skxVal">0</span></label>
+  <input type="range" id="skx" min="-2" max="2" step="0.1" value="0">
+</div>
+<div class="slider-container">
+  <label>Sesgado Y: <span id="skyVal">0</span></label>
+  <input type="range" id="sky" min="-2" max="2" step="0.1" value="0">
+</div>
+
+<canvas id="canvas" width="500" height="500"></canvas>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+ctx.translate(canvas.width/2, canvas.height/2); // centro del canvas
+
+// Polígono original (cuadrado)
+const square = [
+  {x: -50, y: -50},
+  {x: 50, y: -50},
+  {x: 50, y: 50},
+  {x: -50, y: 50}
+];
+
+function drawPolygon(points, color='blue') {
+  ctx.beginPath();
+  ctx.moveTo(points[0].x, points[0].y);
+  for (let i = 1; i < points.length; i++) {
+    ctx.lineTo(points[i].x, points[i].y);
+  }
+  ctx.closePath();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+}
+
+// Transformaciones
+function transformPolygon(points, tx, ty, sx, sy, angle, skx, sky) {
+  const rad = angle * Math.PI / 180;
+  return points.map(p => {
+    // Escalado
+    let x = p.x * sx;
+    let y = p.y * sy;
+    // Sesgado
+    let xs = x + skx * y;
+    let ys = sky * x + y;
+    // Rotación
+    let xr = xs * Math.cos(rad) - ys * Math.sin(rad);
+    let yr = xs * Math.sin(rad) + ys * Math.cos(rad);
+    // Traslación
+    return {x: xr + tx, y: yr + ty};
+  });
+}
+
+// Obtener valores de sliders
+const sliders = ['tx','ty','sx','sy','rot','skx','sky'];
+sliders.forEach(id => {
+  document.getElementById(id).addEventListener('input', draw);
+});
+
+function draw() {
+  // Valores
+  const tx = parseFloat(document.getElementById('tx').value);
+  const ty = parseFloat(document.getElementById('ty').value);
+  const sx = parseFloat(document.getElementById('sx').value);
+  const sy = parseFloat(document.getElementById('sy').value);
+  const rot = parseFloat(document.getElementById('rot').value);
+  const skx = parseFloat(document.getElementById('skx').value);
+  const sky = parseFloat(document.getElementById('sky').value);
+
+  // Mostrar valores
+  document.getElementById('txVal').innerText = tx;
+  document.getElementById('tyVal').innerText = ty;
+  document.getElementById('sxVal').innerText = sx;
+  document.getElementById('syVal').innerText = sy;
+  document.getElementById('rotVal').innerText = rot;
+  document.getElementById('skxVal').innerText = skx;
+  document.getElementById('skyVal').innerText = sky;
+
+  // Limpiar canvas
+  ctx.clearRect(-canvas.width/2, -canvas.height/2, canvas.width, canvas.height);
+
+  // Dibujar original y transformado
+  drawPolygon(square, 'gray'); // Original
+  drawPolygon(transformPolygon(square, tx, ty, sx, sy, rot, skx, sky), 'red'); // Transformado
+}
+
+draw(); // dibujar inicial
+</script>
+
+</body>
+</html>

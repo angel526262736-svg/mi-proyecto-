@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Ejercicio de rectas</title>
+    <link rel="stylesheet" type="text/css" href="" />
+    <style>
+        .dibujo-canvas {
+            text-align: center;
+        }
+        canvas {
+            border: 1px solid #000;
+        }
+    </style>
+</head>
+<body onload="ejercicio1()">
+    <div class="dibujo-canvas">
+        <canvas id="lienzo1" width="300" height="300"></canvas>
+    </div>
+
+    <script type="text/javascript">
+        function ejercicio1() {
+            var lienzo1 = document.getElementById("lienzo1");
+            var contexto = lienzo1.getContext("2d");
+            contexto.lineWidth = 1;
+            contexto.strokeStyle = "#110"; // Color verde oscuro (formato RGB hexadecimal)
+
+            // Eje X (vertical)
+            contexto.beginPath();
+            contexto.moveTo(150, 0);
+            contexto.lineTo(150, 300);
+            contexto.stroke();
+            contexto.closePath();
+
+            // Eje Y (horizontal)
+            contexto.beginPath();
+            contexto.moveTo(0, 150);
+            contexto.lineTo(300, 150);
+            contexto.stroke();
+            contexto.closePath();
+        }
+    </script>
+</body>
+</html>

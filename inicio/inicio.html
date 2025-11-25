@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fractal - Lección 1</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-white flex flex-col items-center min-h-screen">
+    <h1 class="text-3xl font-bold my-4">Angel Jesus Maldonado Lopez</h1>
+    
+    <!-- Botones para seleccionar fractales -->
+    <div class="flex space-x-4 mb-4">
+        <button id="circleBtn" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">Círculos</button>
+        <button id="treeBtn" class="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded">Árbol</button>
+        <button id="squareBtn" class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded">Cuadrados</button>
+         <a href="pag.html" class="button">1er pagina</a>
+        
+
+        <button> </button>
+
+    </div>
+    
+    <!-- Canvas para dibujar los fractales -->
+    <canvas id="canvas" width="1000" height="1000" class="border-2 border-gray-700"></canvas>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let currentFractal = 'circle';
+
+        // Fractal 1: Círculos
+        function drawCircleFractal() {
+            ctx.beginPath();
+            function circFrac(x, y, r) {
+                if (r < 1) return;
+                ctx.moveTo(x + r, y);
+                ctx.arc(x, y, r, 0, Math.PI * 2);
+                r /= 2;
+                circFrac(x, y - r, r);
+                circFrac(x, y + r, r);
+            }
+            circFrac(500, 500, 199); // Centrado en el canvas
+            ctx.lineWidth = 1;
+            ctx.strokeStyle = "green";
+            ctx.stroke();
+        }
+
+        // Fractal 2: Árbol
+        function drawTreeFractal() {
+            Math.radians = function(degrees) {
+                return degrees * Math.PI / 180;
+            };
+            const depth = 9;
+            function drawLine(x1, y1, x2, y2) {
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+            }
+            function drawTree(x1, y1, angle, depth) {
+                if (depth !== 0) {
+                    var x2 = x1 + (Math.cos(Math.radians(angle)) * depth * 10.0);
+                    var y2 = y1 + (Math.sin(Math.radians(angle)) * depth * 10.0);
+                    drawLine(x1, y1, x2, y2);
+                    drawTree(x2, y2, angle - 20, depth - 1);
+                    drawTree(x2, y2, angle + 20, depth - 1);
+                }
+            }
+            ctx.beginPath();
+            ctx.fillStyle = 'black';
+            ctx.lineWidth = 1;
+            drawTree(500, 1000, -90, depth); // Ajustado para empezar desde la base
+            ctx.stroke();
+        }
+
+        // Fractal 3: Cuadrados
+        function drawSquareFractal() {
+            Math.radians = function(degrees) {
+                return degrees * Math.PI / 180;
+            };
+            function colorSquare(leftX, topY, len) {
+                ctx.strokeRect(leftX, topY, len, len);
+            }
+            function drawFractal(sideLength) {
+                if (sideLength > 1) {
+                    colorSquare(1, 1, sideLength);
+                    const deltaY = (1 / 2) * sideLength - (Math.sqrt(3) * sideLength / 6);
+                    const newLength = deltaY / Math.sin(Math.radians(15));
+                    ctx.translate(0, deltaY);
+                    ctx.rotate(Math.radians(-15));
+                    drawFractal(newLength);
+                }
+            }
+            ctx.beginPath();
+            ctx.fillStyle = 'red';
+            ctx.lineWidth = 1;
+            drawFractal(598);
+            ctx.stroke();
+            ctx.resetTransform(); // Resetear transformaciones
+        }
+
+        // Función para actualizar el fractal mostrado
+        function updateFractal() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if (currentFractal === 'circle') {
+                drawCircleFractal();
+            } else if (currentFractal === 'tree') {
+                drawTreeFractal();
+            } else if (currentFractal === 'square') {
+                drawSquareFractal();
+            }
+        }
+
+        // Event listeners para los botones
+        document.getElementById('circleBtn').addEventListener('click', () => {
+            currentFractal = 'circle';
+            updateFractal();
+        });
+        document.getElementById('treeBtn').addEventListener('click', () => {
+            currentFractal = 'tree';
+            updateFractal();
+        });
+        document.getElementById('squareBtn').addEventListener('click', () => {
+            currentFractal = 'square';
+            updateFractal();
+        });
+
+        // Dibujar fractal de círculos por defecto al cargar
+        updateFractal();
+//
+
+function retornarLienzo(x) {
+            var canvas = document.getElementById(x);
+            if (canvas.getContext) {
+                var lienzo = canvas.getContext("2d");
+                return lienzo;
+            } else return false;
+        }
+
+        function dibujar() {
+            var lienzo = retornarLienzo("lienzo1");
+            if (lienzo) {
+                lienzo.strokeStyle = "rgb(200, 0, 0)";
+                // Inicio de camino
+                lienzo.beginPath();
+                lienzo.moveTo(0, 0);
+                lienzo.lineTo(150, 300);
+                lienzo.lineTo(300, 0);
+                // Traza linea
+                lienzo.stroke();
+            }
+        }
+        
+        
+    </script>
+</body>

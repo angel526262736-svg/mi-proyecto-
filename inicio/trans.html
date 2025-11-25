@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Transformaciones 2D - Representación Matricial</title>
+
+  <a href="index.html" class="button">volver a pagina 1</a>
+  <style>
+    :root{ --bg:#0f172a; --card:#0b1220; --accent:#06b6d4; --muted:#94a3b8; color-scheme: dark }
+    body{ font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; background:linear-gradient(180deg,#071024 0%, #071730 100%); color:#dbeafe; margin:0; padding:20px; }
+    h1{ margin:0 0 8px 0; font-size:20px }
+    .app{ display:grid; grid-template-columns:360px 1fr; gap:18px; align-items:start; }
+    .panel{ background:rgba(255,255,255,0.03); padding:14px; border-radius:10px; box-shadow:0 6px 16px rgba(2,6,23,0.6); }
+    label{ display:block; font-size:13px; color:var(--muted); margin-top:8px }
+    input[type=number], input[type=range], select{ width:100%; margin-top:6px; padding:6px 8px; border-radius:6px; border:1px solid rgba(255,255,255,0.06); background:transparent; color:inherit }
+    .matrix-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:8px }
+    .matrix-cell{ padding:8px; text-align:center; border-radius:6px; background:rgba(255,255,255,0.02); }
+    button{ margin-top:10px; padding:8px 10px; border-radius:8px; border:none; cursor:pointer; background:var(--accent); color:#021124; font-weight:600 }
+    canvas{ width:100%; height:600px; border-radius:10px; background:linear-gradient(180deg, rgba(8,16,30,0.6), rgba(2,6,23,0.4)); display:block }
+    .presets{ display:flex; gap:8px; flex-wrap:wrap }
+    .preset-btn{ padding:6px 8px; border-radius:6px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.03); cursor:pointer }
+    .row{ display:flex; gap:8px }
+    .small{ font-size:12px; color:var(--muted) }
+    footer.small{ margin-top:12px; font-size:12px; color:var(--muted) }
+  </style>
+</head>
+<body>
+  <h1>Transformaciones bidimensionales — Representación matricial</h1>
+  <p class="small">Editar la matriz 2x2 y la traslación (tx, ty). Usa los presets para rotar, escalar, sesgar y reflejar.</p>
+
+  <div class="app">
+    <div class="panel">
+      <strong>Matriz afín (homogénea simplificada)</strong>
+
+      <div class="matrix-grid" aria-hidden>
+        <div class="matrix-cell">a</div>
+        <div class="matrix-cell">c</div>
+        <div class="matrix-cell">tx</div>
+        <div class="matrix-cell">b</div>
+        <div class="matrix-cell">d</div>
+        <div class="matrix-cell">ty</div>
+        <div class="matrix-cell">0</div>
+        <div class="matrix-cell">0</div>
+        <div class="matrix-cell">1</div>
+      </div>
+
+      <label>a (m11) — escala / rotación</label>
+      <input id="a" type="number" step="0.01" value="1" />
+
+      <label>b (m21)</label>
+      <input id="b" type="number" step="0.01" value="0" />
+
+      <label>c (m12)</label>
+      <input id="c" type="number" step="0.01" value="0" />
+
+      <label>d (m22) — escala / rotación</label>
+      <input id="d" type="number" step="0.01" value="1" />
+
+      <div class="row">
+        <div style="flex:1">
+          <label>tx — traslación X</label>
+          <input id="tx" type="number" step="1" value="0" />
+        </div>
+        <div style="flex:1">
+          <label>ty — traslación Y</label>
+          <input id="ty" type="number" step="1" value="0" />
+        </div>
+      </div>
+
+      <div style="margin-top:10px">
+        <button id="apply">Aplicar</button>
+        <button id="reset" style="background:#eab308; margin-left:6px">Reset</button>
+        <button id="invert" style="background:#ef4444; margin-left:6px">Invertir matriz</button>
+      </div>
+
+      <hr style="margin:12px 0; border-color: rgba(255,255,255,0.03)">
+
+      <strong>Presets</strong>
+      <div class="presets" style="margin-top:8px">
+        <button class="preset-btn" data-preset="translate">Trasladar (50,30)</button>
+        <button class="preset-btn" data-preset="rotate30">Rotar 30°</button>
+        <button class="preset-btn" data-preset="scale2">Escalar x2</button>
+        <button class="preset-btn" data-preset="skewX">Sesgar X 30°</button>
+        <button class="preset-btn" data-preset="reflectX">Reflejar X</button>
+        <button class="preset-btn" data-preset="shearY">Sesgar Y 0.5</button>
+      </div>
+
+      <hr style="margin:12px 0; border-color: rgba(255,255,255,0.03)">
+
+      <strong>Muestra</strong>
+      <p class="small">Selecciona la figura y aplica la transformación.</p>
+      <select id="shape">
+        <option value="square">Cuadrado</option>
+        <option value="triangle">Triángulo</option>
+        <option value="grid">Grid / Coordenadas</option>
+      </select>
+
+      <div style="margin-top:8px">
+        <label><input type="checkbox" id="showMatrixOnCanvas" checked /> Mostrar ejes y matriz en el canvas</label>
+      </div>
+
+      <footer class="small">Código de ejemplo — modifica a, b, c, d, tx, ty. Matriz afín 3x3:
+        <pre style="white-space:nowrap">[ a  c  tx ]
+[ b  d  ty ]
+[ 0  0  1  ]</pre>
+      </footer>
+
+    </div>
+
+    <div class="panel">
+      <canvas id="canvas" width="900" height="600"></canvas>
+      <div style="display:flex; justify-content:space-between; margin-top:8px; align-items:center">
+        <div class="small">Pulsa y arrastra para mover la vista. Rueda para hacer zoom (Ctrl+rueda = rotar).</div>
+        <div class="small">Matriz actual: <span id="matDisplay">[1 0 0; 0 1 0; 0 0 1]</span></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+// Helper: get elements
+const el = id => document.getElementById(id);
+const aIn = el('a'), bIn = el('b'), cIn = el('c'), dIn = el('d'), txIn = el('tx'), tyIn = el('ty');
+const applyBtn = el('apply'), resetBtn = el('reset'), invertBtn = el('invert');
+const canvas = el('canvas'); const ctx = canvas.getContext('2d');
+const matDisplay = el('matDisplay'); const shapeSel = el('shape'); const showMatrixOnCanvas = el('showMatrixOnCanvas');
+
+let viewport = { offsetX: canvas.width/2, offsetY: canvas.height/2, scale: 1, rotation: 0 };
+let dragging = false, last = null;
+
+function readMatrix(){
+  return {
+    a: parseFloat(aIn.value) || 0,
+    b: parseFloat(bIn.value) || 0,
+    c: parseFloat(cIn.value) || 0,
+    d: parseFloat(dIn.value) || 0,
+    tx: parseFloat(txIn.value) || 0,
+    ty: parseFloat(tyIn.value) || 0,
+  }
+}
+
+function setMatrix(m){ aIn.value = m.a; bIn.value = m.b; cIn.value = m.c; dIn.value = m.d; txIn.value = m.tx; tyIn.value = m.ty; updateMatDisplay(); }
+
+function updateMatDisplay(){ const m = readMatrix(); matDisplay.textContent = [ ${m.a} ${m.c} ${m.tx}; ${m.b} ${m.d} ${m.ty}; 0 0 1 ]; }
+
+function applyTransformToPoint(m, p){ // p = {x,y}
+  return { x: m.a * p.x + m.c * p.y + m.tx, y: m.b * p.x + m.d * p.y + m.ty };
+}
+
+function invertAffine(m){ // invert 2x2 and translate
+  const det = m.a*m.d - m.b*m.c;
+  if (Math.abs(det) < 1e-9) return null;
+  const ia = m.d/det; const ib = -m.b/det; const ic = -m.c/det; const id = m.a/det;
+  const itx = -(ia*m.tx + ic*m.ty); const ity = -(ib*m.tx + id*m.ty);
+  return { a:ia, b:ib, c:ic, d:id, tx:itx, ty:ity };
+}
+
+function draw(){
+  ctx.save();
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  // draw grid
+  drawGrid();
+
+  // apply viewport transform
+  ctx.translate(viewport.offsetX, viewport.offsetY);
+  ctx.scale(viewport.scale, viewport.scale);
+  ctx.rotate(viewport.rotation);
+
+  // draw original shape (faint)
+  drawShape(null, 0.08);
+
+  // draw transformed shape
+  const m = readMatrix();
+  drawShape(m, 1);
+
+  // optionally draw matrix info
+  if (showMatrixOnCanvas.checked){
+    drawMatrixOverlay(m);
+  }
+
+  ctx.restore();
+}
+
+function drawGrid(){
+  const w = canvas.width, h = canvas.height;
+  ctx.save();
+  ctx.fillStyle = '#021125'; ctx.fillRect(0,0,w,h);
+  ctx.translate(viewport.offsetX, viewport.offsetY);
+  ctx.scale(viewport.scale, viewport.scale);
+  ctx.rotate(viewport.rotation);
+
+  const step = 25;
+  ctx.beginPath();
+  for(let x=-2000; x<=2000; x+=step){ ctx.moveTo(x,-2000); ctx.lineTo(x,2000); }
+  for(let y=-2000; y<=2000; y+=step){ ctx.moveTo(-2000,y); ctx.lineTo(2000,y); }
+  ctx.strokeStyle = 'rgba(255,255,255,0.03)'; ctx.lineWidth = 1/viewport.scale; ctx.stroke();
+
+  // axes
+  ctx.beginPath(); ctx.moveTo(-2000,0); ctx.lineTo(2000,0); ctx.moveTo(0,-2000); ctx.lineTo(0,2000);
+  ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 2/viewport.scale; ctx.stroke();
+
+  ctx.restore();
+}
+
+function drawShape(m, alpha){
+  ctx.save();
+  // sample shape in object coordinates
+  let pts = [];
+  if (shapeSel.value === 'square'){
+    pts = [{x:-50,y:-50},{x:50,y:-50},{x:50,y:50},{x:-50,y:50}];
+  } else if (shapeSel.value === 'triangle'){
+    pts = [{x:0,y:-70},{x:60,y:40},{x:-60,y:40}];
+  } else if (shapeSel.value === 'grid'){
+    // small local grid
+    for(let i=-3;i<=3;i++) for(let j=-3;j<=3;j++) pts.push({x:i*20,y:j*20});
+  }
+
+  // draw transformed
+  if (m){
+    ctx.beginPath();
+    if (shapeSel.value==='grid'){
+      for(const p of pts){ const q = applyTransformToPoint(m,p); ctx.fillStyle = rgba(6,182,212,${0.9*alpha}); ctx.fillRect(q.x-2,q.y-2,4,4); }
+    } else {
+      for(let i=0;i<pts.length;i++){
+        const q = applyTransformToPoint(m, pts[i]);
+        if (i===0) ctx.moveTo(q.x,q.y); else ctx.lineTo(q.x,q.y);
+      }
+      ctx.closePath(); ctx.fillStyle = rgba(6,182,212,${0.12*alpha+0.12}); ctx.fill(); ctx.lineWidth = 2/viewport.scale; ctx.strokeStyle = rgba(6,182,212,${alpha}); ctx.stroke();
+    }
+  }
+
+  // draw original (object) in subtle color
+  ctx.beginPath();
+  if (shapeSel.value==='grid'){
+    for(const p of pts){ ctx.fillStyle = rgba(255,255,255,0.06); ctx.fillRect(p.x-2,p.y-2,4,4); }
+  } else {
+    for(let i=0;i<pts.length;i++){ const p = pts[i]; if(i===0) ctx.moveTo(p.x,p.y); else ctx.lineTo(p.x,p.y); }
+    ctx.closePath(); ctx.fillStyle = 'rgba(255,255,255,0.03)'; ctx.fill(); ctx.lineWidth = 1/viewport.scale; ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.stroke();
+  }
+
+  ctx.restore();
+}
+
+function drawMatrixOverlay(m){
+  ctx.save(); ctx.resetTransform(); // draw in screen coords
+  ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(12,12,260,86);
+  ctx.fillStyle = '#cde7ef'; ctx.font = '12px monospace';
+  ctx.fillText('Matriz afín (3x3):', 18, 28);
+  ctx.fillText([ ${m.a.toFixed(3)} ${m.c.toFixed(3)} ${m.tx.toFixed(1)} ], 18, 48);
+  ctx.fillText([ ${m.b.toFixed(3)} ${m.d.toFixed(3)} ${m.ty.toFixed(1)} ], 18, 66);
+  ctx.fillText([ 0.000, 0.000 ,1.000 ], 18, 84);
+  ctx.restore();
+}
+
+// Interaction
+applyBtn.addEventListener('click', ()=>{ updateMatDisplay(); draw(); });
+resetBtn.addEventListener('click', ()=>{ setMatrix({a:1,b:0,c:0,d:1,tx:0,ty:0}); viewport = { offsetX: canvas.width/2, offsetY: canvas.height/2, scale:1, rotation:0 }; draw(); });
+invertBtn.addEventListener('click', ()=>{ const m = readMatrix(); const inv = invertAffine(m); if (!inv) return alert('Matriz no invertible (det=0)'); setMatrix(inv); draw(); });
+
+// presets
+document.querySelectorAll('.preset-btn').forEach(btn=> btn.addEventListener('click', ()=>{
+  const p = btn.dataset.preset; if (p==='translate') setMatrix({a:1,b:0,c:0,d:1,tx:50,ty:30});
+  if (p==='rotate30'){ const ang = 30*Math.PI/180; setMatrix({a:Math.cos(ang), b:Math.sin(ang), c:-Math.sin(ang), d:Math.cos(ang), tx:0, ty:0}); }
+  if (p==='scale2') setMatrix({a:2,b:0,c:0,d:2,tx:0,ty:0});
+  if (p==='skewX'){ const t = Math.tan(30*Math.PI/180); setMatrix({a:1,b:0,c:t,d:1,tx:0,ty:0}); }
+  if (p==='shearY') setMatrix({a:1,b:0.5,c:0,d:1,tx:0,ty:0});
+  if (p==='reflectX') setMatrix({a:1,b:0,c:0,d:-1,tx:0,ty:0});
+  updateMatDisplay(); draw();
+}));
+
+// canvas pan/zoom
+canvas.addEventListener('mousedown', e=>{ dragging=true; last = {x:e.offsetX, y:e.offsetY}; });
+canvas.addEventListener('mousemove', e=>{ if(!dragging) return; const dx = e.offsetX - last.x; const dy = e.offsetY - last.y; last = {x:e.offsetX,y:e.offsetY}; viewport.offsetX += dx; viewport.offsetY += dy; draw(); });
+canvas.addEventListener('mouseup', ()=>{ dragging=false; last=null; });
+canvas.addEventListener('mouseleave', ()=>{ dragging=false; last=null; });
+canvas.addEventListener('wheel', e=>{ e.preventDefault(); const delta = Math.sign(e.deltaY); if (e.ctrlKey) { // rotate
+  viewport.rotation += delta*0.05;
+ } else {
+  const factor = delta>0 ? 0.95 : 1.05; viewport.scale *= factor; viewport.scale = Math.max(0.05, Math.min(10, viewport.scale)); }
+ draw(); }, { passive:false });
+
+// keyboard shortcuts
+window.addEventListener('keydown', e=>{ if(e.key==='r') { // random rotate
+  const ang = (Math.random()*360-180)*Math.PI/180; setMatrix({a:Math.cos(ang), b:Math.sin(ang), c:-Math.sin(ang), d:Math.cos(ang), tx:0, ty:0}); updateMatDisplay(); draw(); }});
+
+// init
+updateMatDisplay(); draw();
+
+// make canvas resize-friendly
+window.addEventListener('resize', ()=>{ canvas.width = canvas.clientWidth; canvas.height = canvas.clientHeight; draw(); });
+// initial size
+canvas.width = canvas.clientWidth; canvas.height = canvas.clientHeight;
+
+</script>
+       
+</body>
+</html>

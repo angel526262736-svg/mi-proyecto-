@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Línea del Tiempo: Gráficos por Computadora</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .timeline {
+            position: relative;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .timeline::after {
+            content: '';
+            position: absolute;
+            width: 6px;
+            background-color: #28a745;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            margin-left: -3px;
+        }
+        .container-timeline {
+            padding: 10px 40px;
+            position: relative;
+            background-color: inherit;
+            width: 50%;
+        }
+        .container-timeline::after {
+            content: '';
+            position: absolute;
+            width: 25px;
+            height: 25px;
+            right: -13px;
+            background-color: white;
+            border: 4px solid #28a745;
+            top: 15px;
+            border-radius: 50%;
+            z-index: 1;
+        }
+        .left {
+            left: 0;
+        }
+        .right {
+            left: 50%;
+        }
+        .left::before {
+            content: " ";
+            height: 0;
+            position: absolute;
+            top: 22px;
+            width: 0;
+            z-index: 1;
+            right: 30px;
+            border: medium solid #28a745;
+            border-width: 10px 0 10px 10px;
+            border-color: transparent transparent transparent #28a745;
+        }
+        .right::before {
+            content: " ";
+            height: 0;
+            position: absolute;
+            top: 22px;
+            width: 0;
+            z-index: 1;
+            left: 30px;
+            border: medium solid #a0baa6;
+            border-width: 10px 10px 10px 0;
+            border-color: transparent #28a745 transparent transparent;
+        }
+        .content {
+            padding: 20px 30px;
+            background-color: rgb(148, 68, 68);
+            position: relative;
+            border-radius: 6px;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+        }
+        .right::after {
+            left: -13px;
+        }
+        @media screen and (max-width: 600px) {
+            .timeline::after {
+                left: 31px;
+            }
+            .container-timeline {
+                width: 100%;
+                padding-left: 70px;
+                padding-right: 25px;
+            }
+            .container-timeline::before {
+                left: 60px;
+                border: medium solid #28a745;
+                border-width: 10px 10px 10px 0;
+                border-color: transparent #28a745 transparent transparent;
+            }
+            .left::after, .right::after {
+                left: 15px;
+            }
+            .right {
+                left: 0%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-5">
+        <h1 class="text-center mb-4">Línea del Tiempo: Evolución de los Gráficos por Computadora</h1>
+        <div class="timeline">
+            <div class="container-timeline left">
+                <div class="content">
+                    <h2>1950</h2>
+                    <p>Ben Laposky crea las primeras imágenes en un osciloscopio, conocidas como "Oscillons", utilizando señales electrónicas para generar patrones visuales abstractos.</p>
+                </div>
+            </div>
+            <div class="container-timeline right">
+                <div class="content">
+                    <h2>1960</h2>
+                    <p>William Fetter acuña el término "Computer Graphics" mientras trabaja en Boeing, desarrollando los primeros modelos 3D para diseño aeronáutico.</p>
+                </div>
+            </div>
+            <div class="container-timeline left">
+                <div class="content">
+                    <h2>1963</h2>
+                    <p>Ivan Sutherland crea Sketchpad, el primer sistema interactivo de diseño asistido por computadora (CAD), introduciendo interfaces gráficas y manipulación de objetos en pantalla.</p>
+                </div>
+            </div>
+            <div class="container-timeline right">
+                <div class="content">
+                    <h2>1968</h2>
+                    <p>Primera demostración del videojuego "Spacewar!" en una computadora PDP-1, mostrando gráficos vectoriales en tiempo real.</p>
+                </div>
+            </div>
+            <div class="container-timeline left">
+                <div class="content">
+                    <h2>1973</h2>
+                    <p>Se introduce el algoritmo de trazado de rayos por Arthur Appel, sentando las bases para la renderización realista de imágenes.</p>
+                </div>
+            </div>
+            <div class="container-timeline right">
+                <div class="content">
+                    <h2>1977</h2>
+                    <p>Lanzamiento de la Atari 2600, una consola con gráficos rasterizados, que populariza los videojuegos en el hogar.</p>
+                </div>
+            </div>
+            <div class="container-timeline left">
+                <div class="content">
+                    <h2>1981</h2>
+                    <p>IBM lanza la tarjeta gráfica CGA (Color Graphics Adapter), permitiendo gráficos en color de baja resolución en computadoras personales.</p>
+                </div>
+            </div>
+            <div class="container-timeline right">
+                <div class="content">
+                    <h2>1984</h2>
+                    <p>Apple Macintosh introduce una interfaz gráfica de usuario (GUI) accesible, revolucionando la interacción con computadoras.</p>
+                </div>
+            </div>
+            <div class="container-timeline left">
+                <div class="content">
+                    <h2>1995</h2>
+                    <p>Lanzamiento de la PlayStation de Sony, que populariza los gráficos 3D en videojuegos, marcando un hito en la industria del entretenimiento interactivo.</p>
+                </div>
+            </div>
+            <div class="container-timeline right">
+                <div class="content">
+                    <h2>2004</h2>
+                    <p>NVIDIA introduce la tecnología SLI, permitiendo combinar múltiples GPUs para mejorar el rendimiento gráfico en juegos y aplicaciones.</p>
+                </div>
+            </div>
+            <div class="container-timeline left">
+                <div class="content">
+                    <h2>2012</h2>
+                    <p>Se populariza el uso de GPUs para computación de propósito general (GPGPU), impulsando avances en inteligencia artificial y renderización en tiempo real.</p>
+                </div>
+            </div>
+            <div class="container-timeline right">
+                <div class="content">
+                    <h2>2020</h2>
+                    <p>Lanzamiento de las consolas PlayStation 5 y Xbox Series X, que incorporan trazado de rayos en tiempo real, llevando el realismo gráfico a nuevos niveles.</p>
+                </div>
+            </div>
+            <div class="container-timeline left">
+                <div class="content">
+                    <h2>2025</h2>
+                    <p>Avances en inteligencia artificial generativa permiten la creación de entornos gráficos ultrarrealistas en tiempo real, integrando técnicas de renderización avanzada y aprendizaje automático.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

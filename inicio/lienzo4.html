@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Dibujo de Líneas</title>
+    <style>
+        .canvas-container {
+            text-align: center;
+            margin-top: 20px;
+        }
+        canvas {
+            border: 1px solid #000;
+        }
+    </style>
+</head>
+<body>
+    <div class="canvas-container">
+        <label for="Texto_Lineas">Número de líneas: </label>
+        <input type="number" id="Texto_Lineas" min="1" value="10">
+        <button id="Botoncito">Dibujar</button>
+        <br><br>
+        <canvas id="Dibujito" width="300" height="300"></canvas>
+    </div>
+
+    <script type="text/javascript">
+        // Obtener elementos del DOM
+        var texto = document.getElementById("Texto_Lineas");
+        var boton = document.getElementById("Botoncito");
+        var d = document.getElementById("Dibujito");
+        var ancho = d.width;
+        var lienzo = d.getContext("2d");
+
+        // Función para dibujar una línea
+        function dibujarLinea(color, xInicial, yInicial, xFinal, yFinal) {
+            lienzo.beginPath();
+            lienzo.strokeStyle = color;
+            lienzo.moveTo(xInicial, yInicial);
+            lienzo.lineTo(xFinal, yFinal);
+            lienzo.stroke();
+            lienzo.closePath();
+        }
+
+        // Función que se ejecuta al hacer clic
+        function DibujoPorClick() {
+            // Limpiar el lienzo antes de dibujar
+            lienzo.clearRect(0, 0, ancho, 300);
+
+            var xxx = parseInt(texto.value);
+            var lineas = xxx || 1; // Valor por defecto si no se ingresa un número válido
+            var l = 0;
+            var yi, xf;
+            var color = "#FAA"; // Color rosa claro
+            var espacio = ancho / lineas;
+
+            while (l < lineas) {
+                yi = espacio * l; // Calcular posición y inicial basada en el espacio
+                xf = espacio * (l + 1); // Calcular posición x final
+                dibujarLinea(color, 0, yi, xf, 300); // Dibujar líneas desde (0, yi) hasta (xf, 300)
+                console.log("Línea " + l);
+                l++;
+            }
+
+            // Dibujar un rectángulo alrededor del canvas como borde
+            dibujarLinea(color, 0, 0, 0, 300); // Borde izquierdo
+            dibujarLinea(color, 0, 300, 300, 300); // Borde inferior
+            dibujarLinea(color, 300, 300, 300, 0); // Borde derecho
+            dibujarLinea(color, 300, 0, 0, 0); // Borde superior
+        }
+
+        // Añadir evento al botón
+        boton.addEventListener("click", DibujoPorClick);
+
+        // Opcional: Ejecutar al cargar la página por primera vez
+        window.onload = function() {
+            DibujoPorClick(); // Dibuja las líneas iniciales con el valor por defecto
+        };
+    </script>
+</body>
+</html>

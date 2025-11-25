@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dibujar en Canvas</title>
+</head>
+<body>
+    <canvas id="lienzo" width="200" height="150"></canvas>
+    <script>
+        function retornarLienzo(id) {
+            const canvas = document.getElementById(id);
+            if (canvas && canvas.getContext) {
+                return canvas.getContext("2d");
+            }
+            return null;
+        }
+
+        function dibujar() {
+            var lienzo = retornarLienzo("lienzo");
+            if (lienzo) {
+                lienzo.fillRect(10, 10, 50, 40); // Rectángulo con color por defecto (negro).
+                lienzo.fillStyle = "green"; // Cambia color de relleno a verde.
+                lienzo.fillRect(70, 10, 50, 40); // Rectángulo verde.
+                lienzo.fillStyle = "red"; // Cambia color de relleno a rojo.
+                lienzo.fillRect(130, 10, 50, 40); // Rectángulo rojo.
+                lienzo.strokeRect(10, 60, 50, 40); // Contorno con color por defecto (negro).
+                lienzo.strokeStyle = "blue"; // Cambia color de contorno a azul.
+                lienzo.strokeRect(70, 60, 50, 40); // Contorno azul.
+                lienzo.strokeStyle = "fuchsia"; // Cambia color de contorno a fucsia.
+                lienzo.strokeRect(130, 60, 50, 40); // Contorno fucsia.
+            }
+        }
+
+        // Llama a la función dibujar cuando la página esté cargada
+        window.onload = dibujar;
+    </script>
+</body>
+</html>

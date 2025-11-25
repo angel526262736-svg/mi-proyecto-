@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fractal de Círculos</title>
+    <style>
+        .canvas-container {
+            text-align: center;
+            margin-top: 20px;
+        }
+        canvas {
+            border: 1px solid #000;
+        }
+    </style>
+</head>
+<body>
+    <div class="canvas-container">
+        <canvas id="board" width="1000" height="1000"></canvas>
+    </div>
+
+    <script type="text/javascript">
+        // Obtener el canvas y su contexto
+        var board = document.getElementById("board");
+        var ctx = board.getContext("2d");
+
+        // Función para dibujar el fractal de círculos
+        function circFrac(x, y, r, maxDepth = 10, currentDepth = 0) {
+            if (r < 1 || currentDepth >= maxDepth) return;
+
+            // Iniciar un nuevo path para cada círculo
+            ctx.beginPath();
+            ctx.moveTo(x + r, y); // Punto de inicio (opcional, puede omitirse)
+            ctx.arc(x, y, r, 0, Math.PI * 2); // Dibujar círculo completo
+            ctx.stroke();
+
+            // Reducir r a la mitad
+            r /= 2;
+
+            // Llamadas recursivas con aumento de profundidad
+            circFrac(x, y - r, r, maxDepth, currentDepth + 1); // Arriba
+            circFrac(x, y + r, r, maxDepth, currentDepth + 1); // Abajo
+        }
+
+        // Configurar propiedades de dibujo antes de dibujar
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = "green";
+
+        // Iniciar el dibujo del fractal
+        circFrac(500, 500, 250); // Centro en (500, 500) con radio inicial 250
+
+    </script>
+</body>
+</html>
